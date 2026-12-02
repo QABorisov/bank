@@ -1,13 +1,15 @@
 import pytest
 from sqlalchemy.orm import Session
 
+from src.main.api.classes.api_manager import ApiManager
 from src.main.api.db.crud.account_crud import AccountCrudDb as Account
+from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.models.transfer_request import TransferRequest
 
 
 @pytest.mark.api
 class TestTransfer:
-    def test_valid_transfer(self, api_manager, create_user_request, create_account_and_deposit_response,
+    def test_valid_transfer(self, api_manager: ApiManager, create_user_request: CreateUserRequest, create_account_and_deposit_response,
                             db_session: Session):
         amount_1 = 3000
         amount_2 = 1000
@@ -33,7 +35,7 @@ class TestTransfer:
         assert balance_account_1_from_db == 2500
         assert balance_account_2_from_db == 1500
 
-    def test_invalid_transfer(self, api_manager, create_user_request, create_account_and_deposit_response,
+    def test_invalid_transfer(self, api_manager: ApiManager, create_user_request: CreateUserRequest, create_account_and_deposit_response,
                               db_session: Session):
         amount_1 = 3000
         amount_2 = 1000

@@ -6,6 +6,7 @@ from src.main.api.generators.model_generator import RandomModelGenerator
 from src.main.api.models.create_user_credit_request import CreateUserCreditRequest
 from src.main.api.models.credit_repay_request import CreditRepayRequest
 from src.main.api.models.credit_request import CreditRequest
+from src.main.api.generators.data_generator import DataGenerator
 
 
 @pytest.fixture
@@ -22,7 +23,13 @@ def create_account_user_credit_response(api_manager, create_user_credit_request)
 
 
 @pytest.fixture
-def credit_response(api_manager):
+def credit_request_fixture(create_account_user_credit_response):
+    credit_request = DataGenerator.generate_credit_request(create_account_user_credit_response.id)
+    return credit_request
+
+
+@pytest.fixture
+def credit_response_factory(api_manager):
     def _create(
             create_user_credit_request,
             term_months: int,
@@ -43,7 +50,25 @@ def credit_response(api_manager):
 
 
 @pytest.fixture
-def credit_repay_fixture(api_manager, credit_response):
+def credit_response(api_manager, create_user_credit_request, credit_request_fixture):
+    response = api_manager.user_credit_steps.credit(create_user_credit_request, credit_request_fixture)
+    return response
+
+
+@pytest.fixture
+def credit_repay(api_manager, create_user_credit_request, credit_response):
+    credit_repay_request = CreditRepayRequest(
+        creditId=credit_response.creditId,
+        accountId=credit_response.id,
+        amount=credit_response.amount
+    )
+
+    response = api_manager.user_credit_steps.credit_repay(create_user_credit_request, credit_repay_request)
+    return response
+
+
+@pytest.fixture
+def credit_repay_factory(api_manager, credit_response):
     def _create_and_repay(
             create_user_credit_request,
             term_months: int,
@@ -56,7 +81,7 @@ def credit_repay_fixture(api_manager, credit_response):
             amount=amount
         )
 
-        response = api_manager.user_credit_steps.credit_repay(create_user_credit_request, credit_repay_request)
+        api_manager.user_credit_steps.credit_repay(create_user_credit_request, credit_repay_request)
 
         return credit
 
