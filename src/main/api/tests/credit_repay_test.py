@@ -27,14 +27,14 @@ class TestCreditRepay:
 
         credit_history = api_manager.user_credit_steps.credit_history(create_user_credit_request)
 
-        assert credit_history.credits[0].balance == 0
-        assert credit_history.credits[0].creditId == response.creditId
-        assert response.amountDeposited == credit_response.amount
+        assert credit_history.credits[0].balance == 0, "Баланс кредита не равен 0, не погашен"
+        assert credit_history.credits[0].creditId == response.creditId, "id кредита не совпадает"
+        assert response.amountDeposited == credit_response.amount, "сумма кредита не совпадает с запрошенной"
 
         credit_balance_from_db = Credit.get_balance(db_session, credit_response.creditId)
         credit_amount_from_db = Credit.get_amount(db_session, credit_response.creditId)
-        assert credit_balance_from_db == 0
-        assert credit_amount_from_db == credit_response.amount
+        assert credit_balance_from_db == 0, "Баланс кредита не равен 0, не погашен"
+        assert credit_amount_from_db == credit_response.amount, "сумма кредита не совпадает с запрошенной"
 
     def test_credit_double_repay(self, api_manager: ApiManager,
                                  create_user_credit_request: CreateUserCreditRequest,
@@ -50,7 +50,7 @@ class TestCreditRepay:
         api_manager.user_credit_steps.credit_repay_invalid(create_user_credit_request, credit_repay_request)
 
         credit_history = api_manager.user_credit_steps.credit_history(create_user_credit_request)
-        assert credit_history.credits[0].balance == 0
+        assert credit_history.credits[0].balance == 0, "кредит не погашен, баланс не равен 0"
 
         credit_balance_from_db = Credit.get_balance(db_session, credit_response.creditId)
-        assert credit_balance_from_db == 0
+        assert credit_balance_from_db == 0, "кредит не погашен, баланс не равен 0"

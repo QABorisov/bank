@@ -18,13 +18,14 @@ class TestDepositAccount:
         deposit_account_request = DepositAccountRequest(accountId=create_account_response.id, amount=amount)
         response = api_manager.user_steps.deposit_account(create_user_request, deposit_account_request)
 
-        assert response.id == create_account_response.id
-        assert response.balance == amount
+        assert response.id == create_account_response.id, "id пополняемого и созданного счетов отличаются"
+        assert response.balance == amount, "баланс счета не пополнился"
 
         balance_account_from_db = Account.get_balance(db_session, create_account_response.id)
-        assert balance_account_from_db == amount
+        assert balance_account_from_db == amount, "баланс счета не пополнился"
 
-    def test_invalid_deposit_account(self, api_manager: ApiManager, create_user_request: CreateUserRequest, create_account_response: CreateAccountResponse,
+    def test_invalid_deposit_account(self, api_manager: ApiManager, create_user_request: CreateUserRequest,
+                                     create_account_response: CreateAccountResponse,
                                      db_session: Session):
         amount = 999
         deposit_account_request = DepositAccountRequest(accountId=create_account_response.id, amount=amount)
@@ -32,7 +33,7 @@ class TestDepositAccount:
 
         response_transactions = api_manager.user_steps.get_transactions(create_user_request, create_account_response.id)
 
-        assert response_transactions.balance == 0
+        assert response_transactions.balance == 0, "баланс счета изменился, не равен 0"
 
         balance_account_from_db = Account.get_balance(db_session, create_account_response.id)
-        assert balance_account_from_db == 0
+        assert balance_account_from_db == 0, "баланс счета изменился, не равен 0"
