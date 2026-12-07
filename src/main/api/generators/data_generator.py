@@ -42,7 +42,7 @@ class DataGenerator:
 
     @staticmethod
     def get_amount_transfer(min_val: int = 500, max_val: int = 10000) -> float:
-        return random.randrange(min_val, max_val + 1)
+        return random.randrange(min_val, min_val + 1)
 
     @staticmethod
     def get_invalid_amount_transfer(min_val: int = 0, max_val: int = 499) -> float:
